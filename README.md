@@ -2,19 +2,26 @@
 
 A Mount & Blade II: Bannerlord mod for the **War Sails** DLC: paint your clan's fleet.
 
-Pick the hull colour, both sail colours and the sail design from a wooden livery board in any port,
-and every ship in your clan wears it: on the campaign map, in port and in naval battles.
-Other clans' ships stay as they are.
+Pick the hull colour, both sail colours and the sail design from a wooden livery board in any port.
+Every ship can have its own look, or you can give the whole fleet the same one.
+Works on the campaign map, in port and in naval battles. Other clans' ships stay as they are.
 
 ## Features
 
-- Hull colour, sail colour and sail pattern colour
-- 7 sail designs for the whole fleet, or a random one per ship
-- RGB sliders, hex codes and a 14-colour palette
+- Paint each ship on its own: hull, sail, sail detail and one of 7 sail designs
+- Flip through your ships with the arrows on the board, the port camera follows
+- Copy one ship's look to all ships, or roll random colours for one ship or the whole fleet
+- 14-colour palette, plus hex codes and RGB sliders under "Custom colour"
 - Live preview on your ships: Apply to keep it, Cancel to undo
 - Turn the port camera with the right mouse button while the board is open
 - Opened from the Paint Fleet button in any port (or the P key)
-- Replaces no game files; safe to add to an ongoing campaign and safe to remove
+- Per-ship looks are kept in your save; replaces no game files; safe to add to an ongoing campaign and safe to remove
+
+## Changelog
+
+- **1.1.0**: one livery per ship, a simpler board (one screen, ship arrows, palette or custom colour), copy to all ships, random colours.
+- **1.0.1**: the hull takes the colour on every vanilla ship.
+- **1.0.0**: first release.
 
 ## Installation
 

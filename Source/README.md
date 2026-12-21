@@ -14,6 +14,7 @@ FleetLivery/
   Source/
     SubModule.cs                 start-up: Harmony, UIExtenderEx, per-frame tick
     Core/Config.cs               the player's choices + livery.txt load/save
+    Core/Livery.cs               one livery (hull, sails, design); per-ship liveries kept in the save
     Painting/Paint*.cs           everything that changes how ships look (one partial class)
     UI/LiveryPanel.cs            opens/closes the board over the port screen, live preview
     UI/LiveryVM.cs               view model bound by the board
@@ -32,6 +33,8 @@ FleetLivery/
 | Hull colour | `Paint.Hull.cs` | postfixes on the ship entity builders (map, port, battle); colours meshes tagged `auto_factor_color` plus the wood materials listed in `IsHullWood` |
 | Sail design | `Paint.Pattern.cs` | the game picks `new Random(ship.RandomValue).Next(7)`; the mod sets `RandomValue` to a seed that gives the chosen design |
 | Port preview | `Paint.Port.cs` | rebuilds the port screen's ship entities and repaints them |
+| Per-ship livery | `Livery.cs` | `ShipLiveries` maps a ship to its own livery, saved as a list of ships + a list of strings (game types only); ships without one wear the fleet livery from `livery.txt` |
+| Ship arrows | `Paint.Port.cs` | `StepPortShip` calls the port's own `ExecuteSelectNextShip` / `ExecuteSelectPreviousShip` |
 
 Every patch is a postfix, checks that the ship belongs to the player's clan, and does nothing on error.
 If a target method is not found in a future game version, that patch is skipped and logged as `[FleetLivery] ... not found.`

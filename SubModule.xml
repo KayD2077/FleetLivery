@@ -3,7 +3,7 @@
 <Module>
   <Name value="Fleet Livery" />
   <Id value="FleetLivery" />
-  <Version value="v1.0.1" />
+  <Version value="v1.1.0" />
   <DefaultModule value="false" />
   <ModuleCategory value="Singleplayer" />
   <ModuleType value="Community" />
