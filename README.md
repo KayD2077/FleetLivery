@@ -32,6 +32,10 @@ Other clans' ships stay as they are.
 
 The code is in [`Source/`](Source); see [`Source/README.md`](Source/README.md) for the layout, how the painting works and how to build.
 
+## License
+
+[MIT](LICENSE): use, change and share the code freely, keeping the copyright notice.
+
 ## Credits
 
 Board textures from [Poly Haven](https://polyhaven.com) (CC0): "Wood Floor Deck" by Dimitrios Savva and "Rusty Metal 03".
