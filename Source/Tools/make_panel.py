@@ -139,7 +139,10 @@ xml = f'''<Prefab>
                   </Children>
                 </ListPanel>
 
-                <NavigatableGridWidget DataSource="{{Presets}}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" MarginTop="6" ColumnCount="8" DefaultCellWidth="56" DefaultCellHeight="46" LayoutImp="GridLayout" IsVisible="@IsPaletteMode">
+                <!-- the IsVisible sits on a wrapper: on the grid itself it would be looked up in {{Presets}}, not in the board's VM -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="6" IsVisible="@IsPaletteMode">
+                  <Children>
+                <NavigatableGridWidget DataSource="{{Presets}}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" ColumnCount="8" DefaultCellWidth="56" DefaultCellHeight="46" LayoutImp="GridLayout">
                   <ItemTemplate>
                     <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="52" SuggestedHeight="40" HorizontalAlignment="Center" VerticalAlignment="Center" Brush="FleetLivery.SwatchFrame" IsSelected="@IsSelected" Command.Click="ExecuteSelect">
                       <Children>
@@ -150,6 +153,8 @@ xml = f'''<Prefab>
                     </ButtonWidget>
                   </ItemTemplate>
                 </NavigatableGridWidget>
+                  </Children>
+                </Widget>
 
                 <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="6" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@IsCustomMode">
                   <Children>
