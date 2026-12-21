@@ -29,6 +29,14 @@ Works on the campaign map, in port and in naval battles. Other clans' ships stay
 2. Download the zip from [Releases](../../releases) and extract the `FleetLivery` folder into `Mount & Blade II Bannerlord\Modules`.
 3. Enable Fleet Livery in the launcher, below Harmony, UIExtenderEx and War Sails.
 
+## Updating
+
+1. Close the game.
+2. Delete the old `FleetLivery` folder in `Mount & Blade II Bannerlord\Modules`.
+3. Extract the new `FleetLivery` folder there.
+
+Your saves and colours are kept: the colours live in `Documents\Mount and Blade II Bannerlord\Configs\FleetLivery` and the per-ship looks in your save, not in the mod folder.
+
 ## Requirements
 
 - War Sails DLC
