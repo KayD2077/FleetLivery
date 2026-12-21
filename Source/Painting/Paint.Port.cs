@@ -20,6 +20,24 @@ namespace FleetLivery
             return port != null && port.GetType().Name == "GauntletPortScreen";
         }
 
+        // Picks the next/previous ship in the port list, the same as the port's own Q / E keys
+        // (PortVM.ExecuteSelectNextShip / ExecuteSelectPreviousShip). The port camera follows.
+        public static void StepPortShip(bool next)
+        {
+            if (!InPort(out ScreenBase port))
+                return;
+            try
+            {
+                object vm = AccessTools.Field(port.GetType(), "_dataSource")?.GetValue(port);
+                if (vm != null)
+                    AccessTools.Method(vm.GetType(), next ? "ExecuteSelectNextShip" : "ExecuteSelectPreviousShip")?.Invoke(vm, null);
+            }
+            catch (Exception e)
+            {
+                Debug.Print("[FleetLivery] Could not change the port ship: " + e.Message);
+            }
+        }
+
         public static void RefreshPort()
         {
             if (!InPort(out ScreenBase port))

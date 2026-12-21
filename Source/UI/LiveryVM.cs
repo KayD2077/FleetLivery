@@ -6,12 +6,13 @@ using TaleWorlds.Localization;
 
 namespace FleetLivery
 {
-    // Data behind GUI/Prefabs/FleetLiveryPanel.xml. Every change goes straight into the livery being edited
-    // (Config for the whole fleet, ShipLiveries for one ship) and LiveryPanel previews it on the ships;
+    // Data behind GUI/Prefabs/FleetLiveryPanel.xml. One screen: the ship picked in the port (arrows change it),
+    // three colour rows, the sail design, and a picker (palette or custom). Every change goes straight into
+    // that ship's livery (or the fleet's when no ship of yours is picked) and LiveryPanel previews it;
     // Apply saves, Cancel restores the snapshot.
     public class LiveryVM : ViewModel
     {
-        private enum Tab { Hull, Sail1, Sail2, Pattern }
+        private enum Part { Hull, Sail1, Sail2 }
 
         internal static readonly (string name, string hex)[] Palette =
         {
@@ -31,41 +32,36 @@ namespace FleetLivery
             ("Royal purple", "3A1050"),
         };
 
-        // shown in the preview while a channel uses the game's own colour
-        private const uint DefaultLook = 0xFF8A6A48;
+        // shown while a part uses the game's own colour
+        internal const uint DefaultLook = 0xFF8A6A48;
 
         private readonly Action _changed;
-        private Tab _tab = Tab.Hull;
+        private Part _part = Part.Hull;
         private bool _sync;
 
-        // null = editing the whole fleet, otherwise the ship being edited
+        // the ship being painted: the clan ship picked in the port, or null = the fleet livery
         private Ship _ship;
-        // the clan ship picked in the port list (null if none or not the player's)
-        private Ship _selected;
-        // "This ship" is the default; the whole fleet is only painted after clicking "Whole fleet"
-        private bool _fleetChosen;
 
-        private bool _isHullTab, _isSail1Tab, _isSail2Tab, _isPatternTab, _isColorTab, _isDefault;
-        private bool _isFleetScope = true, _isShipScope, _canPickShip, _hasOwnLivery;
-        private string _scopeText;
+        private bool _isHullTab, _isSail1Tab, _isSail2Tab, _isPaletteMode = true, _isCustomMode, _hasShip;
+        private string _shipName, _statusText;
+        private string _hullColor, _sail1Color, _sail2Color, _hullText, _sail1Text, _sail2Text;
         private float _red, _green, _blue;
-        private string _redText, _greenText, _blueText, _previewColor, _hexText, _tabHint, _summary, _patternNote, _sail1Color, _sail2Color;
+        private string _redText, _greenText, _blueText, _previewColor, _hexText;
         private MBBindingList<SwatchVM> _presets;
         private MBBindingList<PatternItemVM> _patterns;
 
         public LiveryVM(Action changed, Ship selected)
         {
             _changed = changed;
-            _selected = selected;
             _ship = selected;
             Presets = new MBBindingList<SwatchVM>();
+            Presets.Add(new SwatchVM("Game default", null, PickPreset));
             foreach (var (name, hex) in Palette)
                 Presets.Add(new SwatchVM(name, Config.ParseColor(hex).Value, PickPreset));
             Patterns = new MBBindingList<PatternItemVM>();
-            Patterns.Add(new PatternItemVM("Random", 0, PickPattern));
             for (int i = 1; i <= 7; i++)
-                Patterns.Add(new PatternItemVM("Design " + i, i, PickPattern));
-            SetTab(Tab.Hull);
+                Patterns.Add(new PatternItemVM(i.ToString(), i, PickPattern));
+            SetPart(Part.Hull);
         }
 
         // ---------- the livery being edited ----------
@@ -80,30 +76,19 @@ namespace FleetLivery
                 ShipLiveries.Set(_ship, l);
         }
 
-        // ---------- channel helpers ----------
         private uint? Current
         {
             get
             {
                 Livery l = L;
-                switch (_tab)
-                {
-                    case Tab.Hull: return l.Hull;
-                    case Tab.Sail1: return l.Sail1;
-                    case Tab.Sail2: return l.Sail2;
-                    default: return null;
-                }
+                return _part == Part.Hull ? l.Hull : _part == Part.Sail1 ? l.Sail1 : l.Sail2;
             }
             set
             {
                 Livery l = L;
-                switch (_tab)
-                {
-                    case Tab.Hull: l.Hull = value; break;
-                    case Tab.Sail1: l.Sail1 = value; break;
-                    case Tab.Sail2: l.Sail2 = value; break;
-                    default: return;
-                }
+                if (_part == Part.Hull) l.Hull = value;
+                else if (_part == Part.Sail1) l.Sail1 = value;
+                else l.Sail2 = value;
                 Store(l);
             }
         }
@@ -111,57 +96,45 @@ namespace FleetLivery
         // Called by LiveryPanel when another ship is picked in the port list
         internal void SetSelected(Ship ship)
         {
-            if (ship == _selected)
+            if (ship == _ship)
                 return;
-            _selected = ship;
-            if (!_fleetChosen)
-                _ship = ship; // keep editing "this ship", now the new one (the fleet only while none is picked)
+            _ship = ship;
             RefreshAll(true);
-        }
-
-        private static string NameOf(Ship ship)
-        {
-            string n = ship?.Name?.ToString();
-            return string.IsNullOrEmpty(n) ? "this ship" : n;
         }
 
         private static string Css(uint c) => "#" + (c & 0xFFFFFF).ToString("X6") + "FF";
+        private static string Shown(uint? c) => Css(c ?? DefaultLook);
+        private static string Label(uint? c) => c.HasValue ? "#" + Config.ToText(c) : "Default";
 
-        private void SetTab(Tab t)
+        private void SetPart(Part p)
         {
-            _tab = t;
-            IsHullTab = t == Tab.Hull;
-            IsSail1Tab = t == Tab.Sail1;
-            IsSail2Tab = t == Tab.Sail2;
-            IsPatternTab = t == Tab.Pattern;
-            IsColorTab = t != Tab.Pattern;
-            switch (t)
-            {
-                case Tab.Hull: TabHint = "The colour tints the wood: dark shades keep the grain visible."; break;
-                case Tab.Sail1: TabHint = "Background colour of the sails."; break;
-                case Tab.Sail2: TabHint = "Colour of the stripes and designs on the sails."; break;
-            }
+            _part = p;
+            IsHullTab = p == Part.Hull;
+            IsSail1Tab = p == Part.Sail1;
+            IsSail2Tab = p == Part.Sail2;
             RefreshAll(true);
         }
 
-        // Pull everything from Config into the bindings. hex = also rewrite the code box.
+        // Pull everything into the bindings. hex = also rewrite the code box.
         private void RefreshAll(bool hex)
         {
             _sync = true;
             Livery l = L;
-            IsShipScope = _ship != null;
-            IsFleetScope = _ship == null;
-            CanPickShip = _selected != null;
-            HasOwnLivery = ShipLiveries.Has(_ship);
-            if (_ship == null)
-                ScopeText = _selected == null
-                    ? "Whole fleet. Select one of your ships to paint it alone."
-                    : "Every ship, except those with their own livery.";
+            HasShip = _ship != null;
+            string n = _ship?.Name?.ToString();
+            ShipName = _ship == null ? "Whole fleet" : string.IsNullOrEmpty(n) ? "Your ship" : n;
+            if (l.Sail1.HasValue && l.Sail1 == l.Sail2)
+                StatusText = "Sail and Sail detail are the same colour, so the design can't show.";
+            else if (_ship == null)
+                StatusText = "Pick one of your ships in the port to paint it on its own.";
             else
-                ScopeText = NameOf(_ship) + (HasOwnLivery ? ": own livery." : ": follows the fleet until you change it.");
+                StatusText = ShipLiveries.Has(_ship) ? "Own livery." : "Wears the fleet livery until you change something.";
+
+            HullColor = Shown(l.Hull); Sail1Color = Shown(l.Sail1); Sail2Color = Shown(l.Sail2);
+            HullText = Label(l.Hull); Sail1Text = Label(l.Sail1); Sail2Text = Label(l.Sail2);
+
             uint? c = Current;
             uint shown = c ?? DefaultLook;
-            IsDefault = _tab != Tab.Pattern && c == null;
             Red = (shown >> 16) & 0xFF;
             Green = (shown >> 8) & 0xFF;
             Blue = shown & 0xFF;
@@ -169,34 +142,27 @@ namespace FleetLivery
             if (hex)
                 HexText = c == null ? "" : Config.ToText(c);
             foreach (SwatchVM s in Presets)
-                s.IsSelected = c.HasValue && (s.Value & 0xFFFFFF) == (c.Value & 0xFFFFFF);
+                s.IsSelected = s.Value.HasValue ? c.HasValue && (s.Value.Value & 0xFFFFFF) == (c.Value & 0xFFFFFF) : !c.HasValue;
             foreach (PatternItemVM p in Patterns)
                 p.IsSelected = p.Index == l.Pattern;
-            Sail1Color = Css(l.Sail1 ?? 0xFFE8E0D0);
-            Sail2Color = Css(l.Sail2 ?? 0xFF6A0A0A);
-            PatternNote = l.Sail1.HasValue && l.Sail1 == l.Sail2
-                ? "Both sail colours are the same, so the design will not show. Change \"Sail pattern\" to see it."
-                : _ship != null
-                    ? "Design for this ship only. \"Random\" rolls a new one for it."
-                    : "Every ship of your clan gets the same design. \"Random\" gives each ship its own.";
-            Summary = (_ship != null ? "This ship:  " : "")
-                + "Hull " + Show(l.Hull) + "   ·   Sail " + Show(l.Sail1) + " / " + Show(l.Sail2)
-                + "   ·   " + (l.Pattern == 0 ? "Random designs" : "Design " + l.Pattern);
             _sync = false;
         }
 
-        private static string Show(uint? c) => c.HasValue ? "#" + Config.ToText(c) : "default";
-
-        private void SetColor(uint? c, bool hex)
+        private void Changed(bool hex)
         {
-            Current = c;
             RefreshAll(hex);
             _changed?.Invoke();
         }
 
+        private void SetColor(uint? c, bool hex)
+        {
+            Current = c;
+            Changed(hex);
+        }
+
         private void FromSliders()
         {
-            if (_sync || _tab == Tab.Pattern)
+            if (_sync)
                 return;
             uint c = 0xFF000000 | ((uint)Math.Round(_red) << 16) | ((uint)Math.Round(_green) << 8) | (uint)Math.Round(_blue);
             SetColor(c, true);
@@ -209,57 +175,52 @@ namespace FleetLivery
             Livery l = L;
             l.Pattern = p.Index;
             Store(l);
-            if (p.Index == 0)
-            {
-                if (_ship != null)
-                    Paint.Randomize(_ship);
-                else
-                    Paint.Randomize();
-            }
-            RefreshAll(false);
-            _changed?.Invoke();
+            Changed(false);
         }
 
         // ---------- commands ----------
-        public void ExecuteHullTab() => SetTab(Tab.Hull);
-        public void ExecuteSail1Tab() => SetTab(Tab.Sail1);
-        public void ExecuteSail2Tab() => SetTab(Tab.Sail2);
-        public void ExecutePatternTab() => SetTab(Tab.Pattern);
-        public void ExecuteGameDefault() => SetColor(null, true);
+        public void ExecuteHullTab() => SetPart(Part.Hull);
+        public void ExecuteSail1Tab() => SetPart(Part.Sail1);
+        public void ExecuteSail2Tab() => SetPart(Part.Sail2);
 
-        public void ExecuteFleetScope()
+        public void ExecutePaletteMode() { IsPaletteMode = true; IsCustomMode = false; }
+        public void ExecuteCustomMode() { IsPaletteMode = false; IsCustomMode = true; }
+
+        // the arrows: change the ship in the port itself, so the camera shows it
+        public void ExecutePrevShip() => Step(false);
+        public void ExecuteNextShip() => Step(true);
+
+        private void Step(bool next)
         {
-            _fleetChosen = true;
-            _ship = null;
-            RefreshAll(true);
+            Paint.StepPortShip(next);
+            SetSelected(Paint.SelectedShip());
         }
 
-        public void ExecuteShipScope()
+        // random colours and design for the ship on the board
+        public void ExecuteRandomShip()
         {
-            if (_selected == null)
-                return;
-            _fleetChosen = false;
-            _ship = _selected;
-            RefreshAll(true);
+            Store(Livery.Rolled(new Random()));
+            Changed(true);
         }
 
         // every ship gets its own random colours and design
         public void ExecuteRandomFleet()
         {
             ShipLiveries.RandomizeFleet();
-            RefreshAll(true);
-            _changed?.Invoke();
+            Changed(true);
+            InformationManager.DisplayMessage(new InformationMessage("Fleet Livery: random colours for every ship. Apply to keep them.", Color.FromUint(0xFFC8A040)));
         }
 
-        // the ship drops its own livery and wears the fleet's again
-        public void ExecuteFollowFleet()
+        // the look on the board becomes the fleet livery and every ship wears it (new ships too)
+        public void ExecuteCopyToAll()
         {
-            if (_ship == null || !ShipLiveries.Has(_ship))
-                return;
-            ShipLiveries.Remove(_ship);
-            RefreshAll(true);
-            _changed?.Invoke();
+            Livery l = L;
+            ShipLiveries.Clear();
+            l.ToFleet();
+            Changed(true);
+            InformationManager.DisplayMessage(new InformationMessage("Fleet Livery: every ship now wears this look. Apply to keep it.", Color.FromUint(0xFFC8A040)));
         }
+
         public void ExecuteApply() => LiveryPanel.Close(true);
         public void ExecuteCancel() => LiveryPanel.Close(false);
 
@@ -280,26 +241,29 @@ namespace FleetLivery
             }
         }
 
-        public void ExecuteReset()
+        // ---------- bindings ----------
+        private void Set<T>(ref T field, T value, string name)
         {
-            // back to the game's own look (for the fleet, or for this ship only)
-            Store(new Livery());
-            RefreshAll(true);
-            _changed?.Invoke();
+            if (Equals(field, value))
+                return;
+            field = value;
+            OnPropertyChanged(name);
         }
 
-        // ---------- bindings ----------
-        [DataSourceProperty] public bool IsHullTab { get => _isHullTab; set { if (value != _isHullTab) { _isHullTab = value; OnPropertyChangedWithValue(value, nameof(IsHullTab)); } } }
-        [DataSourceProperty] public bool IsSail1Tab { get => _isSail1Tab; set { if (value != _isSail1Tab) { _isSail1Tab = value; OnPropertyChangedWithValue(value, nameof(IsSail1Tab)); } } }
-        [DataSourceProperty] public bool IsSail2Tab { get => _isSail2Tab; set { if (value != _isSail2Tab) { _isSail2Tab = value; OnPropertyChangedWithValue(value, nameof(IsSail2Tab)); } } }
-        [DataSourceProperty] public bool IsPatternTab { get => _isPatternTab; set { if (value != _isPatternTab) { _isPatternTab = value; OnPropertyChangedWithValue(value, nameof(IsPatternTab)); } } }
-        [DataSourceProperty] public bool IsColorTab { get => _isColorTab; set { if (value != _isColorTab) { _isColorTab = value; OnPropertyChangedWithValue(value, nameof(IsColorTab)); } } }
-        [DataSourceProperty] public bool IsFleetScope { get => _isFleetScope; set { if (value != _isFleetScope) { _isFleetScope = value; OnPropertyChangedWithValue(value, nameof(IsFleetScope)); } } }
-        [DataSourceProperty] public bool IsShipScope { get => _isShipScope; set { if (value != _isShipScope) { _isShipScope = value; OnPropertyChangedWithValue(value, nameof(IsShipScope)); } } }
-        [DataSourceProperty] public bool CanPickShip { get => _canPickShip; set { if (value != _canPickShip) { _canPickShip = value; OnPropertyChangedWithValue(value, nameof(CanPickShip)); } } }
-        [DataSourceProperty] public bool HasOwnLivery { get => _hasOwnLivery; set { if (value != _hasOwnLivery) { _hasOwnLivery = value; OnPropertyChangedWithValue(value, nameof(HasOwnLivery)); } } }
-        [DataSourceProperty] public string ScopeText { get => _scopeText; set { if (value != _scopeText) { _scopeText = value; OnPropertyChangedWithValue(value, nameof(ScopeText)); } } }
-        [DataSourceProperty] public bool IsDefault { get => _isDefault; set { if (value != _isDefault) { _isDefault = value; OnPropertyChangedWithValue(value, nameof(IsDefault)); } } }
+        [DataSourceProperty] public bool IsHullTab { get => _isHullTab; set => Set(ref _isHullTab, value, nameof(IsHullTab)); }
+        [DataSourceProperty] public bool IsSail1Tab { get => _isSail1Tab; set => Set(ref _isSail1Tab, value, nameof(IsSail1Tab)); }
+        [DataSourceProperty] public bool IsSail2Tab { get => _isSail2Tab; set => Set(ref _isSail2Tab, value, nameof(IsSail2Tab)); }
+        [DataSourceProperty] public bool IsPaletteMode { get => _isPaletteMode; set => Set(ref _isPaletteMode, value, nameof(IsPaletteMode)); }
+        [DataSourceProperty] public bool IsCustomMode { get => _isCustomMode; set => Set(ref _isCustomMode, value, nameof(IsCustomMode)); }
+        [DataSourceProperty] public bool HasShip { get => _hasShip; set => Set(ref _hasShip, value, nameof(HasShip)); }
+        [DataSourceProperty] public string ShipName { get => _shipName; set => Set(ref _shipName, value, nameof(ShipName)); }
+        [DataSourceProperty] public string StatusText { get => _statusText; set => Set(ref _statusText, value, nameof(StatusText)); }
+        [DataSourceProperty] public string HullColor { get => _hullColor; set => Set(ref _hullColor, value, nameof(HullColor)); }
+        [DataSourceProperty] public string Sail1Color { get => _sail1Color; set => Set(ref _sail1Color, value, nameof(Sail1Color)); }
+        [DataSourceProperty] public string Sail2Color { get => _sail2Color; set => Set(ref _sail2Color, value, nameof(Sail2Color)); }
+        [DataSourceProperty] public string HullText { get => _hullText; set => Set(ref _hullText, value, nameof(HullText)); }
+        [DataSourceProperty] public string Sail1Text { get => _sail1Text; set => Set(ref _sail1Text, value, nameof(Sail1Text)); }
+        [DataSourceProperty] public string Sail2Text { get => _sail2Text; set => Set(ref _sail2Text, value, nameof(Sail2Text)); }
 
         [DataSourceProperty]
         public float Red
@@ -322,15 +286,10 @@ namespace FleetLivery
             set { value = (float)Math.Round(value); if (value != _blue) { _blue = value; BlueText = ((int)value).ToString(); OnPropertyChangedWithValue(value, nameof(Blue)); FromSliders(); } }
         }
 
-        [DataSourceProperty] public string RedText { get => _redText; set { if (value != _redText) { _redText = value; OnPropertyChangedWithValue(value, nameof(RedText)); } } }
-        [DataSourceProperty] public string GreenText { get => _greenText; set { if (value != _greenText) { _greenText = value; OnPropertyChangedWithValue(value, nameof(GreenText)); } } }
-        [DataSourceProperty] public string BlueText { get => _blueText; set { if (value != _blueText) { _blueText = value; OnPropertyChangedWithValue(value, nameof(BlueText)); } } }
-        [DataSourceProperty] public string PreviewColor { get => _previewColor; set { if (value != _previewColor) { _previewColor = value; OnPropertyChangedWithValue(value, nameof(PreviewColor)); } } }
-        [DataSourceProperty] public string Sail1Color { get => _sail1Color; set { if (value != _sail1Color) { _sail1Color = value; OnPropertyChangedWithValue(value, nameof(Sail1Color)); } } }
-        [DataSourceProperty] public string Sail2Color { get => _sail2Color; set { if (value != _sail2Color) { _sail2Color = value; OnPropertyChangedWithValue(value, nameof(Sail2Color)); } } }
-        [DataSourceProperty] public string TabHint { get => _tabHint; set { if (value != _tabHint) { _tabHint = value; OnPropertyChangedWithValue(value, nameof(TabHint)); } } }
-        [DataSourceProperty] public string Summary { get => _summary; set { if (value != _summary) { _summary = value; OnPropertyChangedWithValue(value, nameof(Summary)); } } }
-        [DataSourceProperty] public string PatternNote { get => _patternNote; set { if (value != _patternNote) { _patternNote = value; OnPropertyChangedWithValue(value, nameof(PatternNote)); } } }
+        [DataSourceProperty] public string RedText { get => _redText; set => Set(ref _redText, value, nameof(RedText)); }
+        [DataSourceProperty] public string GreenText { get => _greenText; set => Set(ref _greenText, value, nameof(GreenText)); }
+        [DataSourceProperty] public string BlueText { get => _blueText; set => Set(ref _blueText, value, nameof(BlueText)); }
+        [DataSourceProperty] public string PreviewColor { get => _previewColor; set => Set(ref _previewColor, value, nameof(PreviewColor)); }
 
         // Typed colour code: applied as soon as it is 6 valid hex digits
         [DataSourceProperty]
@@ -343,7 +302,7 @@ namespace FleetLivery
                     return;
                 _hexText = value;
                 OnPropertyChangedWithValue(value, nameof(HexText));
-                if (_sync || _tab == Tab.Pattern)
+                if (_sync)
                     return;
                 string v = (value ?? "").Trim().TrimStart('#');
                 if (v.Length == 6)
@@ -355,27 +314,30 @@ namespace FleetLivery
             }
         }
 
-        [DataSourceProperty] public MBBindingList<SwatchVM> Presets { get => _presets; set { if (value != _presets) { _presets = value; OnPropertyChangedWithValue(value, nameof(Presets)); } } }
-        [DataSourceProperty] public MBBindingList<PatternItemVM> Patterns { get => _patterns; set { if (value != _patterns) { _patterns = value; OnPropertyChangedWithValue(value, nameof(Patterns)); } } }
+        [DataSourceProperty] public MBBindingList<SwatchVM> Presets { get => _presets; set => Set(ref _presets, value, nameof(Presets)); }
+        [DataSourceProperty] public MBBindingList<PatternItemVM> Patterns { get => _patterns; set => Set(ref _patterns, value, nameof(Patterns)); }
     }
 
     public class SwatchVM : ViewModel
     {
         private readonly Action<SwatchVM> _pick;
         private bool _isSelected;
-        public readonly uint Value;
+        public readonly uint? Value; // null = the game's own colour
 
-        public SwatchVM(string name, uint value, Action<SwatchVM> pick)
+        public SwatchVM(string name, uint? value, Action<SwatchVM> pick)
         {
             Value = value;
             _pick = pick;
-            Color = "#" + (value & 0xFFFFFF).ToString("X6") + "FF";
-            Hint = new HintViewModel(new TextObject(name + "  #" + (value & 0xFFFFFF).ToString("X6")));
+            uint shown = value ?? LiveryVM.DefaultLook;
+            Color = "#" + (shown & 0xFFFFFF).ToString("X6") + "FF";
+            IsDefault = !value.HasValue;
+            Hint = new HintViewModel(new TextObject(value.HasValue ? name + "  #" + (value.Value & 0xFFFFFF).ToString("X6") : name));
         }
 
         public void ExecuteSelect() => _pick?.Invoke(this);
 
         [DataSourceProperty] public string Color { get; }
+        [DataSourceProperty] public bool IsDefault { get; }
         [DataSourceProperty] public HintViewModel Hint { get; }
         [DataSourceProperty] public bool IsSelected { get => _isSelected; set { if (value != _isSelected) { _isSelected = value; OnPropertyChangedWithValue(value, nameof(IsSelected)); } } }
     }
