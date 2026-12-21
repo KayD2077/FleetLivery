@@ -15,7 +15,7 @@ namespace FleetLivery
             try
             {
                 if (__result != null && IsMine(ship))
-                    PaintHull(__result.WeakEntity, false);
+                    PaintHull(__result.WeakEntity, false, ShipLiveries.For(ship).Hull);
             }
             catch
             {
@@ -27,7 +27,7 @@ namespace FleetLivery
             try
             {
                 if (shipEntity.IsValid && IsMine(ship))
-                    PaintHull(shipEntity, true);
+                    PaintHull(shipEntity, true, ShipLiveries.For(ship).Hull);
             }
             catch
             {
@@ -42,7 +42,7 @@ namespace FleetLivery
                     return;
                 Ship ship = Traverse.Create(shipAssignment).Property("ShipOrigin").GetValue() as Ship;
                 if (IsMine(ship))
-                    PaintHull(__result.GameEntity, false);
+                    PaintHull(__result.GameEntity, false, ShipLiveries.For(ship).Hull);
             }
             catch
             {
@@ -53,11 +53,11 @@ namespace FleetLivery
         {
             try
             {
-                if (_mine.Count == 0 || Config.Hull == null)
+                if (_mine.Count == 0)
                     return;
                 WeakGameEntity e = __instance.GameEntity;
-                if (_mine.Contains(e.Root.Pointer))
-                    e.SetColorToAllMeshesWithTagRecursive(Config.Hull.Value, "auto_factor_color");
+                if (_mine.TryGetValue(e.Root.Pointer, out uint hull))
+                    e.SetColorToAllMeshesWithTagRecursive(hull, "auto_factor_color");
             }
             catch
             {
@@ -65,13 +65,13 @@ namespace FleetLivery
         }
 
         // restore = the entity may already be painted (map reuses it, live port refresh): with "original" put the prefab colours back
-        public static void PaintHull(WeakGameEntity root, bool restore)
+        public static void PaintHull(WeakGameEntity root, bool restore, uint? hull)
         {
             if (!root.IsValid)
                 return;
             var all = new List<WeakGameEntity> { root };
             root.GetChildrenRecursive(ref all);
-            if (Config.Hull == null)
+            if (hull == null)
             {
                 _mine.Remove(root.Pointer);
                 if (!restore)
@@ -83,9 +83,9 @@ namespace FleetLivery
             }
             if (_mine.Count > 400)
                 _mine.Clear();
-            _mine.Add(root.Pointer);
-            root.SetColorToAllMeshesWithTagRecursive(Config.Hull.Value, "auto_factor_color");
-            SetWood(all, Config.Hull.Value);
+            _mine[root.Pointer] = hull.Value;
+            root.SetColorToAllMeshesWithTagRecursive(hull.Value, "auto_factor_color");
+            SetWood(all, hull.Value);
         }
 
         // Hull wood is found two ways:

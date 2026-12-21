@@ -6,6 +6,7 @@ using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Naval;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Party.PartyComponents;
+using TaleWorlds.Engine;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade.Objects;
 
@@ -19,7 +20,8 @@ namespace FleetLivery
     //   Paint.Port.cs     - live refresh of the ships shown in the port screen
     internal static partial class Paint
     {
-        private static readonly HashSet<UIntPtr> _mine = new HashSet<UIntPtr>();
+        // root entity of each painted ship -> its hull colour (ColorAssigner.OnInit repaints from it)
+        private static readonly Dictionary<UIntPtr, uint> _mine = new Dictionary<UIntPtr, uint>();
         private static readonly PropertyInfo RandomValueProp = typeof(Ship).GetProperty(nameof(Ship.RandomValue));
         private static readonly PropertyInfo SeedProp = typeof(ShipVisual).GetProperty(nameof(ShipVisual.Seed));
 
@@ -51,15 +53,26 @@ namespace FleetLivery
             try
             {
                 Type helper = AccessTools.TypeByName("NavalDLC.View.NavalDLCViewHelpers+ShipVisualHelper");
-                MethodInfo refresh = null;
+                MethodInfo refresh = null, portRefresh = null;
                 if (helper != null)
                     foreach (MethodInfo mi in helper.GetMethods(BindingFlags.Public | BindingFlags.Static))
-                        if (mi.Name == "RefreshShipVisuals" && mi.GetParameters().Length == 3 && mi.GetParameters()[1].ParameterType == typeof(Ship))
+                    {
+                        if (mi.Name != "RefreshShipVisuals")
+                            continue;
+                        ParameterInfo[] ps = mi.GetParameters();
+                        if (ps.Length == 3 && ps[1].ParameterType == typeof(Ship))
                             refresh = mi;
+                        else if (ps.Length == 6 && ps[0].ParameterType == typeof(GameEntity) && ps[2].Name == "sailColor1" && ps[3].Name == "sailColor2")
+                            portRefresh = mi;
+                    }
                 if (refresh != null)
                     h.Patch(refresh, postfix: new HarmonyMethod(typeof(Paint), nameof(RefreshPostfix)));
                 else
                     Debug.Print("[FleetLivery] RefreshShipVisuals not found.");
+                if (portRefresh != null)
+                    h.Patch(portRefresh, prefix: new HarmonyMethod(typeof(Paint), nameof(PortSailPrefix)));
+                else
+                    Debug.Print("[FleetLivery] Port RefreshShipVisuals not found: per-ship sails will not show in the port.");
             }
             catch (Exception e)
             {

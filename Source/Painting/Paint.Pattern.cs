@@ -6,7 +6,8 @@ using TaleWorlds.CampaignSystem.Party;
 namespace FleetLivery
 {
     // SailVisual picks the design with new Random(ship.RandomValue).Next(7).
-    // Setting RandomValue (private setter) to a matching seed gives every ship the chosen design.
+    // Setting RandomValue (private setter) to a matching seed gives a ship the chosen design.
+    // Each ship follows its own livery's design if it has one, the fleet's otherwise.
     internal static partial class Paint
     {
         private static readonly Dictionary<int, int> _seeds = new Dictionary<int, int>();
@@ -35,33 +36,43 @@ namespace FleetLivery
             return true;
         }
 
-        // Fixed pattern: every ship the same. Called on the map every 3 s and after each menu choice.
+        // Fixed patterns. Called on the map every 3 s and after each menu choice.
         public static int EnforcePattern()
         {
-            if (Config.Pattern <= 0)
-                return 0;
-            int seed = SeedFor(Config.Pattern), n = 0;
+            int n = 0;
             foreach (MobileParty party in MyParties())
             {
                 bool dirty = false;
                 foreach (Ship ship in party.Ships)
-                    if (SetSeed(ship, seed)) { dirty = true; n++; }
+                {
+                    int p = ShipLiveries.For(ship).Pattern;
+                    if (p > 0 && SetSeed(ship, SeedFor(p))) { dirty = true; n++; }
+                }
                 if (dirty)
                     party.SetNavalVisualAsDirty();
             }
             return n;
         }
 
-        // "Random": each ship gets a rolled pattern once
+        private static readonly Random _rng = new Random();
+
+        // "Random" for the fleet: each ship that follows the fleet gets a rolled pattern once
         public static void Randomize()
         {
-            var rng = new Random();
             foreach (MobileParty party in MyParties())
             {
                 foreach (Ship ship in party.Ships)
-                    SetSeed(ship, rng.Next(1000, 1000000));
+                    if (!ShipLiveries.Has(ship))
+                        SetSeed(ship, _rng.Next(1000, 1000000));
                 party.SetNavalVisualAsDirty();
             }
+        }
+
+        // "Random" for one ship
+        public static void Randomize(Ship ship)
+        {
+            if (ship != null && SetSeed(ship, _rng.Next(1000, 1000000)))
+                ship.Owner?.MobileParty?.SetNavalVisualAsDirty();
         }
 
         // Snapshot of every ship's pattern seed, so Cancel in the panel can put things back exactly

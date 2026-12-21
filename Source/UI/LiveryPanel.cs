@@ -23,6 +23,9 @@ namespace FleetLivery
         private static uint? _hull, _sail1, _sail2;
         private static int _pattern;
         private static Dictionary<Ship, int> _seeds;
+        private static Dictionary<Ship, Livery> _own;
+        private static bool _touched;
+        private static DateTime _nextShipCheck;
 
         private static bool _pending;
 
@@ -41,8 +44,10 @@ namespace FleetLivery
             {
                 _hull = Config.Hull; _sail1 = Config.Sail1; _sail2 = Config.Sail2; _pattern = Config.Pattern;
                 _seeds = Paint.SnapshotSeeds();
+                _own = ShipLiveries.Snapshot();
+                _touched = false;
 
-                _vm = new LiveryVM(OnChanged);
+                _vm = new LiveryVM(OnChanged, Paint.SelectedShip());
                 _layer = new GauntletLayer("FleetLivery", 400);
                 _movie = _layer.LoadMovie("FleetLiveryPanel", _vm);
                 _layer.InputRestrictions.SetInputRestrictions(true, InputUsageMask.All);
@@ -62,6 +67,7 @@ namespace FleetLivery
         private static void OnChanged()
         {
             _pending = true;
+            _touched = true;
             _lastChange = DateTime.UtcNow;
         }
 
@@ -81,6 +87,12 @@ namespace FleetLivery
             {
                 Close(false);
                 return;
+            }
+            // follow the ship picked in the port list
+            if (DateTime.UtcNow >= _nextShipCheck)
+            {
+                _nextShipCheck = DateTime.UtcNow.AddSeconds(0.3);
+                _vm?.SetSelected(Paint.SelectedShip());
             }
             // preview once the slider has been still for a moment (rebuilding the ships is not free)
             if (_pending && (DateTime.UtcNow - _lastChange).TotalSeconds > 0.25)
@@ -139,18 +151,21 @@ namespace FleetLivery
         {
             if (!IsOpen)
                 return;
-            bool changed = _pending || Config.Hull != _hull || Config.Sail1 != _sail1 || Config.Sail2 != _sail2 || Config.Pattern != _pattern;
+            bool changed = _touched || Config.Hull != _hull || Config.Sail1 != _sail1 || Config.Sail2 != _sail2 || Config.Pattern != _pattern;
             if (apply)
             {
                 Config.Save();
                 Preview();
-                InformationManager.DisplayMessage(new InformationMessage("Fleet Livery: livery applied to your fleet.", Color.FromUint(0xFFC8A040)));
+                InformationManager.DisplayMessage(new InformationMessage(ShipLiveries.Count > 0
+                    ? "Fleet Livery: livery applied. Ships with their own livery are kept in your save file, so save the game to keep them."
+                    : "Fleet Livery: livery applied to your fleet.", Color.FromUint(0xFFC8A040)));
                 Debug.Print("[FleetLivery] Applied: hull " + Config.ToText(Config.Hull) + ", sails " + Config.ToText(Config.Sail1)
                     + "/" + Config.ToText(Config.Sail2) + ", pattern " + Config.Pattern + ".");
             }
             else if (changed)
             {
                 Config.Hull = _hull; Config.Sail1 = _sail1; Config.Sail2 = _sail2; Config.Pattern = _pattern;
+                ShipLiveries.Restore(_own);
                 Paint.RestoreSeeds(_seeds);
                 Preview();
             }
@@ -177,7 +192,7 @@ namespace FleetLivery
             {
                 Debug.Print("[FleetLivery] Board close: " + e.Message);
             }
-            _layer = null; _movie = null; _vm = null; _screen = null; _seeds = null;
+            _layer = null; _movie = null; _vm = null; _screen = null; _seeds = null; _own = null;
         }
     }
 }

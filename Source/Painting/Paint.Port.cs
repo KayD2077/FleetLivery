@@ -28,7 +28,7 @@ namespace FleetLivery
             {
                 Type t = port.GetType();
                 var infos = AccessTools.Field(t, "_shipVisualInfos")?.GetValue(port) as IDictionary;
-                var roots = new List<WeakGameEntity>();
+                var roots = new List<(WeakGameEntity root, Ship ship)>();
                 if (infos != null)
                 {
                     foreach (DictionaryEntry de in infos)
@@ -41,12 +41,12 @@ namespace FleetLivery
                         ShipVisual sv = ge.GetFirstScriptOfType<ShipVisual>();
                         if (sv != null && SeedProp != null)
                             SeedProp.SetValue(sv, ship.RandomValue);
-                        roots.Add(ge.WeakEntity);
+                        roots.Add((ge.WeakEntity, ship));
                     }
                 }
                 AccessTools.Method(t, "RefreshShipVisuals", Type.EmptyTypes)?.Invoke(port, null);
-                foreach (WeakGameEntity r in roots)
-                    PaintHull(r, true);
+                foreach (var r in roots)
+                    PaintHull(r.root, true, ShipLiveries.For(r.ship).Hull);
             }
             catch (Exception e)
             {

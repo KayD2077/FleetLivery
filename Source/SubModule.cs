@@ -2,6 +2,7 @@ using System;
 using HarmonyLib;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.Core;
 using TaleWorlds.InputSystem;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
@@ -32,6 +33,21 @@ namespace FleetLivery
             catch (Exception e)
             {
                 Debug.Print("[FleetLivery] Failed to apply: " + e);
+            }
+        }
+
+        // per-ship liveries are kept in the save, through a campaign behaviour
+        protected override void OnGameStart(Game game, IGameStarter gameStarterObject)
+        {
+            base.OnGameStart(game, gameStarterObject);
+            try
+            {
+                if (gameStarterObject is CampaignGameStarter starter)
+                    starter.AddBehavior(new ShipLiveryBehavior());
+            }
+            catch (Exception e)
+            {
+                Debug.Print("[FleetLivery] Ship liveries unavailable: " + e.Message);
             }
         }
 

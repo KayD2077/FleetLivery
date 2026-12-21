@@ -7,7 +7,7 @@ W, H = 515, 740
 
 def slider(label, prop, text, tint):
     return f'''
-<ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" MarginTop="4">
+<ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" MarginTop="2">
   <Children>
     <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="30" SuggestedHeight="40" VerticalAlignment="Center" Brush="FleetLivery.Heading" Brush.FontColor="{tint}" Text="{label}" />
     <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="340" SuggestedHeight="40" VerticalAlignment="Center">
@@ -30,9 +30,9 @@ def slider(label, prop, text, tint):
   </Children>
 </ListPanel>'''
 
-def tab(text, sel, cmd, w=134):
+def tab(text, sel, cmd, w=134, h=42, extra=''):
     return f'''
-<ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="{w}" SuggestedHeight="42" MarginLeft="3" MarginRight="3" Brush="FleetLivery.Tab" IsSelected="@{sel}" Command.Click="{cmd}">
+<ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="{w}" SuggestedHeight="{h}" MarginLeft="3" MarginRight="3" Brush="FleetLivery.Tab" IsSelected="@{sel}" Command.Click="{cmd}"{extra}>
   <Children>
     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Text="{text}" />
   </Children>
@@ -79,7 +79,15 @@ xml = f'''<Prefab>
                     <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="40" SuggestedHeight="40" VerticalAlignment="Center" Sprite="Map\\anchor" Color="#E8C878FF" />
                   </Children>
                 </ListPanel>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="22" Brush="FleetLivery.Subtitle" Text="Colours of every ship in your clan" />
+                <!-- what is being painted: the whole fleet or the ship picked in the port list -->
+                <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center">
+                  <Children>
+{tab("Whole fleet", "IsFleetScope", "ExecuteFleetScope", 132, 34)}
+{tab("This ship", "IsShipScope", "ExecuteShipScope", 132, 34, ' IsEnabled="@CanPickShip"')}
+{tab("Follow fleet", "IsFleetScope", "ExecuteFollowFleet", 132, 34, ' IsVisible="@HasOwnLivery"')}
+                  </Children>
+                </ListPanel>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" MarginTop="2" Brush="FleetLivery.Subtitle" Text="@ScopeText" />
                 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="23" Sprite="StdAssets\\Popup\\divider" />
 
                 <!-- tabs -->
@@ -100,7 +108,7 @@ xml = f'''<Prefab>
                     <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" MarginTop="8">
                       <Children>
                         <!-- big preview -->
-                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="190" SuggestedHeight="108" VerticalAlignment="Center">
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="190" SuggestedHeight="92" VerticalAlignment="Center">
                           <Children>
                             <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="4" MarginRight="4" MarginTop="4" MarginBottom="4" Brush="FleetLivery.Swatch" Brush.Color="@PreviewColor" />
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.Value" Text="Game default" IsVisible="@IsDefault" />
@@ -111,12 +119,12 @@ xml = f'''<Prefab>
                         <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" MarginLeft="20" VerticalAlignment="Center" StackLayout.LayoutMethod="VerticalTopToBottom">
                           <Children>
                             <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="190" SuggestedHeight="22" Brush="FleetLivery.Label" Text="Hex colour" />
-                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="190" SuggestedHeight="44" Sprite="General\\CharacterCreation\\name_input_area">
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="190" SuggestedHeight="40" Sprite="General\\CharacterCreation\\name_input_area">
                               <Children>
                                 <EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="10" Brush="FleetLivery.Input" Text="@HexText" />
                               </Children>
                             </Widget>
-                            <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="190" SuggestedHeight="40" MarginTop="6" Brush="FleetLivery.Tab" IsSelected="@IsDefault" Command.Click="ExecuteGameDefault">
+                            <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="190" SuggestedHeight="34" MarginTop="4" Brush="FleetLivery.Tab" IsSelected="@IsDefault" Command.Click="ExecuteGameDefault">
                               <Children>
                                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Text="Game default" />
                               </Children>
@@ -131,7 +139,7 @@ xml = f'''<Prefab>
 {slider("G", "Green", "GreenText", "#6CC860FF")}
 {slider("B", "Blue", "BlueText", "#5A8AE8FF")}
 
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="28" MarginTop="4" Brush="FleetLivery.Heading" Text="Palette" />
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="22" MarginTop="2" Brush="FleetLivery.Heading" Text="Palette" />
                     <NavigatableGridWidget DataSource="{{Presets}}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" ColumnCount="7" DefaultCellWidth="64" DefaultCellHeight="44" LayoutImp="GridLayout">
                       <ItemTemplate>
                         <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="58" SuggestedHeight="38" HorizontalAlignment="Center" VerticalAlignment="Center" Brush="FleetLivery.SwatchFrame" IsSelected="@IsSelected" Command.Click="ExecuteSelect">
