@@ -42,6 +42,8 @@ namespace FleetLivery
         private Ship _ship;
         // the clan ship picked in the port list (null if none or not the player's)
         private Ship _selected;
+        // "This ship" is the default; the whole fleet is only painted after clicking "Whole fleet"
+        private bool _fleetChosen;
 
         private bool _isHullTab, _isSail1Tab, _isSail2Tab, _isPatternTab, _isColorTab, _isDefault;
         private bool _isFleetScope = true, _isShipScope, _canPickShip, _hasOwnLivery;
@@ -55,6 +57,7 @@ namespace FleetLivery
         {
             _changed = changed;
             _selected = selected;
+            _ship = selected;
             Presets = new MBBindingList<SwatchVM>();
             foreach (var (name, hex) in Palette)
                 Presets.Add(new SwatchVM(name, Config.ParseColor(hex).Value, PickPreset));
@@ -111,8 +114,8 @@ namespace FleetLivery
             if (ship == _selected)
                 return;
             _selected = ship;
-            if (_ship != null)
-                _ship = ship; // keep editing "this ship", now the new one (or back to the fleet if none)
+            if (!_fleetChosen)
+                _ship = ship; // keep editing "this ship", now the new one (the fleet only while none is picked)
             RefreshAll(true);
         }
 
@@ -226,6 +229,7 @@ namespace FleetLivery
 
         public void ExecuteFleetScope()
         {
+            _fleetChosen = true;
             _ship = null;
             RefreshAll(true);
         }
@@ -234,6 +238,7 @@ namespace FleetLivery
         {
             if (_selected == null)
                 return;
+            _fleetChosen = false;
             _ship = _selected;
             RefreshAll(true);
         }

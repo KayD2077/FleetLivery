@@ -82,8 +82,8 @@ xml = f'''<Prefab>
                 <!-- what is being painted: the whole fleet or the ship picked in the port list -->
                 <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center">
                   <Children>
-{tab("Whole fleet", "IsFleetScope", "ExecuteFleetScope", 132, 34)}
 {tab("This ship", "IsShipScope", "ExecuteShipScope", 132, 34, ' IsEnabled="@CanPickShip"')}
+{tab("Whole fleet", "IsFleetScope", "ExecuteFleetScope", 132, 34)}
 {tab("Follow fleet", "IsFleetScope", "ExecuteFollowFleet", 132, 34, ' IsVisible="@HasOwnLivery"')}
                   </Children>
                 </ListPanel>

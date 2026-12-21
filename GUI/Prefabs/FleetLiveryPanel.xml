@@ -35,15 +35,15 @@
                 <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center">
                   <Children>
 
-<ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="132" SuggestedHeight="34" MarginLeft="3" MarginRight="3" Brush="FleetLivery.Tab" IsSelected="@IsFleetScope" Command.Click="ExecuteFleetScope">
-  <Children>
-    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Text="Whole fleet" />
-  </Children>
-</ButtonWidget>
-
 <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="132" SuggestedHeight="34" MarginLeft="3" MarginRight="3" Brush="FleetLivery.Tab" IsSelected="@IsShipScope" Command.Click="ExecuteShipScope" IsEnabled="@CanPickShip">
   <Children>
     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Text="This ship" />
+  </Children>
+</ButtonWidget>
+
+<ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="132" SuggestedHeight="34" MarginLeft="3" MarginRight="3" Brush="FleetLivery.Tab" IsSelected="@IsFleetScope" Command.Click="ExecuteFleetScope">
+  <Children>
+    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Text="Whole fleet" />
   </Children>
 </ButtonWidget>
 
