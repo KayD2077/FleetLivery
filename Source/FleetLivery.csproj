@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Fleet Livery: normal DLL (not hot-reloaded). Restart the game after building. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>FleetLivery</AssemblyName>
+    <RootNamespace>FleetLivery</RootNamespace>
+    <GameDir>$(MSBuildProjectDirectory)\..\..\..</GameDir>
+    <OutputPath>$(MSBuildProjectDirectory)\..\bin\Win64_Shipping_Client\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(GameDir)\bin\Win64_Shipping_Client\TaleWorlds.*.dll" Exclude="$(GameDir)\bin\Win64_Shipping_Client\TaleWorlds.*.Test.dll;$(GameDir)\bin\Win64_Shipping_Client\TaleWorlds.Native.dll;$(GameDir)\bin\Win64_Shipping_Client\TaleWorlds.Starter.DotNetCore.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(GameDir)\bin\Win64_Shipping_Client\System.Numerics.Vectors.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(GameDir)\Modules\Bannerlord.Harmony\bin\Win64_Shipping_Client\0Harmony.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(GameDir)\Modules\Bannerlord.UIExtenderEx\bin\Win64_Shipping_Client\Bannerlord.UIExtenderEx.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(GameDir)\Modules\NavalDLC\bin\Win64_Shipping_Client\NavalDLC.ViewModelCollection.dll">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

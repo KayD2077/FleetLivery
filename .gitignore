@@ -1,0 +1,7 @@
+# build output (the built DLL is attached to each GitHub release)
+bin/
+Source/obj/
+Source/bin/
+__pycache__/
+# the player's own saved livery
+livery.txt

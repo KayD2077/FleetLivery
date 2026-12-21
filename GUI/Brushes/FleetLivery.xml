@@ -1,0 +1,131 @@
+<Brushes>
+
+  <!-- Texts -->
+  <Brush Name="FleetLivery.Title" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#E8C878FF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0.1" TextGlowRadius="2" TextBlur="0" FontSize="40" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="FleetLivery.Subtitle" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#C9B48CFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.05" FontSize="18" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="FleetLivery.Heading" Font="Galahad" TextHorizontalAlignment="Left" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#E4C59BFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.08" FontSize="24" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="FleetLivery.Label" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Left" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F1E9DAFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.05" FontSize="20" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="FleetLivery.Value" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F8E3BEFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.05" FontSize="20" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="FleetLivery.Note" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#BFAE8EFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.05" FontSize="17" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="FleetLivery.Link" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#B89A5EFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.05" FontSize="16" />
+      <Style Name="Hovered" FontColor="#F0D08AFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.05" FontSize="16" />
+      <Style Name="Pressed" FontColor="#FFE6A8FF" TextOutlineColor="#000000FF" TextOutlineAmount="0.05" FontSize="16" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="FleetLivery.Input" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F9EAD2FF" TextOutlineColor="#000000FF" TextOutlineAmount="0" FontSize="24" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="FleetLivery.ButtonText" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F8E3BEFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.05" FontSize="20" />
+      <Style Name="Selected" FontColor="#FFF4D8FF" TextOutlineColor="#000000FF" TextOutlineAmount="0.05" FontSize="20" />
+      <Style Name="Disabled" TextAlphaFactor="0.5" />
+    </Styles>
+  </Brush>
+
+  <!-- Tabs and pattern choices: plain wooden-gold button, the "done" (gold) button when selected -->
+  <Brush Name="FleetLivery.Tab">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="button_default_9" />
+      <BrushLayer Name="Hover" Sprite="button_default_hover_9" IsHidden="true" />
+      <BrushLayer Name="Sel" Sprite="done_button_9" IsHidden="true" />
+    </Layers>
+    <Styles>
+      <Style Name="Default">
+        <BrushLayer Name="Default" IsHidden="false" />
+        <BrushLayer Name="Hover" IsHidden="true" />
+        <BrushLayer Name="Sel" IsHidden="true" />
+      </Style>
+      <Style Name="Hovered">
+        <BrushLayer Name="Default" IsHidden="true" />
+        <BrushLayer Name="Hover" IsHidden="false" />
+        <BrushLayer Name="Sel" IsHidden="true" />
+      </Style>
+      <Style Name="Pressed">
+        <BrushLayer Name="Default" IsHidden="true" />
+        <BrushLayer Name="Hover" IsHidden="false" ColorFactor="0.8" />
+        <BrushLayer Name="Sel" IsHidden="true" />
+      </Style>
+      <Style Name="Selected">
+        <BrushLayer Name="Default" IsHidden="true" />
+        <BrushLayer Name="Hover" IsHidden="true" />
+        <BrushLayer Name="Sel" IsHidden="false" />
+      </Style>
+    </Styles>
+    <SoundProperties>
+      <EventSounds>
+        <EventSound EventName="Click" Audio="tab" />
+      </EventSounds>
+    </SoundProperties>
+  </Brush>
+
+  <!-- Colour swatch: white square tinted by Brush.Color -->
+  <Brush Name="FleetLivery.Swatch">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" />
+    </Layers>
+  </Brush>
+
+  <!-- Frame around a swatch: dark, gold on hover/selected -->
+  <Brush Name="FleetLivery.SwatchFrame">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="WhiteFrame_9" Color="#1C1108FF" />
+    </Layers>
+    <Styles>
+      <Style Name="Default">
+        <BrushLayer Name="Default" Color="#1C1108FF" />
+      </Style>
+      <Style Name="Hovered">
+        <BrushLayer Name="Default" Color="#C8A050FF" />
+      </Style>
+      <Style Name="Pressed">
+        <BrushLayer Name="Default" Color="#8A6A2EFF" />
+      </Style>
+      <Style Name="Selected">
+        <BrushLayer Name="Default" Color="#F2D27AFF" />
+      </Style>
+    </Styles>
+    <SoundProperties>
+      <EventSounds>
+        <EventSound EventName="Click" Audio="default" />
+      </EventSounds>
+    </SoundProperties>
+  </Brush>
+
+</Brushes>
