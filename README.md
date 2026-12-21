@@ -19,6 +19,7 @@ Works on the campaign map, in port and in naval battles. Other clans' ships stay
 
 ## Changelog
 
+- **1.1.2**: smaller Paint Fleet window, placed next to the port's ship info; older, greyer wood; buttons fill their rows.
 - **1.1.1**: fix: the palette and the custom colour sliders showed at the same time and covered the buttons at the bottom.
 - **1.1.0**: one livery per ship, a simpler Paint Fleet window (one screen, ship arrows, palette or custom colour), copy to all ships, random colours.
 - **1.0.1**: the hull takes the colour on every vanilla ship.
