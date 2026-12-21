@@ -85,6 +85,7 @@ xml = f'''<Prefab>
 {tab("This ship", "IsShipScope", "ExecuteShipScope", 132, 34, ' IsEnabled="@CanPickShip"')}
 {tab("Whole fleet", "IsFleetScope", "ExecuteFleetScope", 132, 34)}
 {tab("Follow fleet", "IsFleetScope", "ExecuteFollowFleet", 132, 34, ' IsVisible="@HasOwnLivery"')}
+{tab("Random colours", "IsShipScope", "ExecuteRandomFleet", 132, 34, ' IsVisible="@IsFleetScope"')}
                   </Children>
                 </ListPanel>
                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" MarginTop="2" Brush="FleetLivery.Subtitle" Text="@ScopeText" />

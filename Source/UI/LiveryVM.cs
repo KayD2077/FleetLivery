@@ -243,6 +243,14 @@ namespace FleetLivery
             RefreshAll(true);
         }
 
+        // every ship gets its own random colours and design
+        public void ExecuteRandomFleet()
+        {
+            ShipLiveries.RandomizeFleet();
+            RefreshAll(true);
+            _changed?.Invoke();
+        }
+
         // the ship drops its own livery and wears the fleet's again
         public void ExecuteFollowFleet()
         {

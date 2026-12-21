@@ -52,6 +52,12 @@
     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Text="Follow fleet" />
   </Children>
 </ButtonWidget>
+
+<ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="132" SuggestedHeight="34" MarginLeft="3" MarginRight="3" Brush="FleetLivery.Tab" IsSelected="@IsShipScope" Command.Click="ExecuteRandomFleet" IsVisible="@IsFleetScope">
+  <Children>
+    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Text="Random colours" />
+  </Children>
+</ButtonWidget>
                   </Children>
                 </ListPanel>
                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" MarginTop="2" Brush="FleetLivery.Subtitle" Text="@ScopeText" />

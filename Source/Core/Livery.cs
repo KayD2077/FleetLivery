@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Naval;
+using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Library;
 
 namespace FleetLivery
@@ -19,6 +20,17 @@ namespace FleetLivery
         public void ToFleet()
         {
             Config.Hull = Hull; Config.Sail1 = Sail1; Config.Sail2 = Sail2; Config.Pattern = Pattern;
+        }
+
+        // A random livery from the board's palette: hull, two different sail colours and a design
+        public static Livery Rolled(Random rng)
+        {
+            var pal = LiveryVM.Palette;
+            uint C(int i) => Config.ParseColor(pal[i].hex).Value;
+            int s1 = rng.Next(pal.Length), s2 = rng.Next(pal.Length - 1);
+            if (s2 >= s1)
+                s2++;
+            return new Livery { Hull = C(rng.Next(pal.Length)), Sail1 = C(s1), Sail2 = C(s2), Pattern = rng.Next(1, 8) };
         }
 
         public bool Same(Livery o) => Hull == o.Hull && Sail1 == o.Sail1 && Sail2 == o.Sail2 && Pattern == o.Pattern;
@@ -61,6 +73,20 @@ namespace FleetLivery
         }
 
         public static void Clear() => _own.Clear();
+
+        // "Random colours": every ship of the clan gets a livery of its own
+        public static int RandomizeFleet()
+        {
+            var rng = new Random();
+            int n = 0;
+            foreach (MobileParty party in Paint.MyParties())
+                foreach (Ship ship in party.Ships)
+                {
+                    _own[ship] = Livery.Rolled(rng);
+                    n++;
+                }
+            return n;
+        }
 
         public static Dictionary<Ship, Livery> Snapshot() => new Dictionary<Ship, Livery>(_own);
 
