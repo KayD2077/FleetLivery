@@ -4,16 +4,16 @@
 #   wood:  "Wood Floor Deck" by Dimitrios Savva      -> wood_floor_deck_diff_2k.jpg, wood_floor_deck_ao_2k.jpg
 #   nails: "Rusty Metal 03"                           -> rusty_metal_03_diff_2k.jpg
 # Download those three files into one folder, then run:
-#     python make_board.py <folder with the downloads>
+#     python make_board.py <folder with the downloads> [width height]
 #
-# The board is baked at twice the panel size (515x740 -> 1030x1480) so it stays sharp on 4K screens.
+# The board is baked at twice the panel size (372x702 -> 744x1404) so it stays sharp on 4K screens.
 import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else '.'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'GUI', 'Textures', 'fleetlivery_board.png')
-W, H = 1030, 1480
+W, H = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (744, 1404)
 rng = np.random.default_rng(7)
 
 def load(name):
@@ -101,6 +101,11 @@ for (cx, cy) in nails:
     mask = np.clip((1 - d) * R / 1.2, 0, 1)[..., None]                        # soft 1px edge
     area[:] = area * (1 - mask) + head * mask
     board[sl] = area
+
+# --- age: an old, weathered deck. Most of the saturation gone, a grey-brown cast, same brightness ----
+lum = (0.2126 * board[..., 0] + 0.7152 * board[..., 1] + 0.0722 * board[..., 2])[..., None]
+board = lum + (board - lum) * 0.38
+board = board * np.array([1.0, 0.99, 0.95])
 
 # --- frame: darker at the edges, like an old varnished board ----------------------
 vy = np.linspace(-1, 1, H)[:, None]; vx = np.linspace(-1, 1, W)[None, :]

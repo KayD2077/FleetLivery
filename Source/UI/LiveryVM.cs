@@ -124,11 +124,11 @@ namespace FleetLivery
             string n = _ship?.Name?.ToString();
             ShipName = _ship == null ? "Whole fleet" : string.IsNullOrEmpty(n) ? "Your ship" : n;
             if (l.Sail1.HasValue && l.Sail1 == l.Sail2)
-                StatusText = "Sail and Sail detail are the same colour, so the design can't show.";
+                StatusText = "Same colour on Sail and Sail detail: no design.";
             else if (_ship == null)
-                StatusText = "Pick one of your ships in the port to paint it on its own.";
+                StatusText = "Pick a ship of yours to paint it alone.";
             else
-                StatusText = ShipLiveries.Has(_ship) ? "Own livery." : "Wears the fleet livery until you change something.";
+                StatusText = ShipLiveries.Has(_ship) ? "Own livery." : "Wears the fleet livery until changed.";
 
             HullColor = Shown(l.Hull); Sail1Color = Shown(l.Sail1); Sail2Color = Shown(l.Sail2);
             HullText = Label(l.Hull); Sail1Text = Label(l.Sail1); Sail2Text = Label(l.Sail2);
