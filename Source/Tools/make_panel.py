@@ -97,6 +97,13 @@ xml = f'''<Prefab>
             <!-- the game's popup frame -->
             <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="frame_9" ExtendLeft="18" ExtendTop="18" ExtendRight="18" ExtendBottom="18" IsEnabled="false" />
 
+            <!-- optional support link: small, in the top corner, away from every other button; asks before opening the browser -->
+            <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="46" SuggestedHeight="20" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="8" MarginRight="10" Brush="FleetLivery.Tab" Command.Click="ExecuteSupport">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Brush.FontSize="13" Text="Ko-fi" />
+              </Children>
+            </ButtonWidget>
+
             <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="{PAD}" MarginRight="{PAD}" MarginTop="14" StackLayout.LayoutMethod="VerticalTopToBottom">
               <Children>
 
@@ -211,12 +218,6 @@ xml = f'''<Prefab>
 {bigbutton("Apply", "Popup.Done.Button.NineGrid", "ExecuteApply", HALF)}
                   </Children>
                 </ListPanel>
-                <!-- optional support link: only opens the browser when clicked -->
-                <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="{IN - 4}" SuggestedHeight="28" HorizontalAlignment="Center" MarginTop="4" Brush="FleetLivery.Tab" Command.Click="ExecuteSupport">
-                  <Children>
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Text="Support Fleet Livery on Ko-fi" />
-                  </Children>
-                </ButtonWidget>
               </Children>
             </ListPanel>
 

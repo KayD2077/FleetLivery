@@ -224,10 +224,19 @@ namespace FleetLivery
         public void ExecuteApply() => LiveryPanel.Close(true);
         public void ExecuteCancel() => LiveryPanel.Close(false);
 
-        // The small "Support it on Ko-fi" line under the buttons. Optional, and only on click.
+        // The small Ko-fi link in the top corner of the window. Optional: it asks first, so a stray click
+        // never throws you out of the game into a browser.
         internal const string SupportUrl = "https://ko-fi.com/kayd40";
 
         public void ExecuteSupport()
+        {
+            if (InformationManager.IsAnyInquiryActive())
+                return;
+            InformationManager.ShowInquiry(new InquiryData("Support Fleet Livery",
+                "Open the Fleet Livery Ko-fi page in your browser?", true, true, "Open", "Cancel", OpenSupportPage, null), true);
+        }
+
+        private static void OpenSupportPage()
         {
             try
             {

@@ -83,7 +83,7 @@ namespace FleetLivery
             }
             if (TickCameraDrag())
                 return;
-            if (_layer.Input.IsKeyReleased(InputKey.Escape))
+            if (_layer.Input.IsKeyReleased(InputKey.Escape) && !InformationManager.IsAnyInquiryActive())
             {
                 Close(false);
                 return;
