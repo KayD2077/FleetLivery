@@ -216,9 +216,9 @@ xml = f'''<Prefab>
 
             <!-- optional support link: in the top corner, away from every other button; asks before opening the browser.
                  Last child, so it sits on top of the content lists and gets the clicks. -->
-            <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="76" SuggestedHeight="26" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="4" MarginRight="6" Brush="FleetLivery.Tab" Command.Click="ExecuteSupport">
+            <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="66" SuggestedHeight="26" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="4" MarginRight="2" Brush="FleetLivery.Tab" Command.Click="ExecuteSupport">
               <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Brush.FontSize="15" Text="Support" />
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Brush.FontSize="14" Text="Support" />
               </Children>
             </ButtonWidget>
 
