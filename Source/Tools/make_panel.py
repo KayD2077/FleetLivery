@@ -97,13 +97,6 @@ xml = f'''<Prefab>
             <!-- the game's popup frame -->
             <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="frame_9" ExtendLeft="18" ExtendTop="18" ExtendRight="18" ExtendBottom="18" IsEnabled="false" />
 
-            <!-- optional support link: small, in the top corner, away from every other button; asks before opening the browser -->
-            <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="46" SuggestedHeight="20" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="8" MarginRight="10" Brush="FleetLivery.Tab" Command.Click="ExecuteSupport">
-              <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Brush.FontSize="13" Text="Ko-fi" />
-              </Children>
-            </ButtonWidget>
-
             <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="{PAD}" MarginRight="{PAD}" MarginTop="14" StackLayout.LayoutMethod="VerticalTopToBottom">
               <Children>
 
@@ -220,6 +213,14 @@ xml = f'''<Prefab>
                 </ListPanel>
               </Children>
             </ListPanel>
+
+            <!-- optional support link: in the top corner, away from every other button; asks before opening the browser.
+                 Last child, so it sits on top of the content lists and gets the clicks. -->
+            <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="76" SuggestedHeight="26" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="4" MarginRight="6" Brush="FleetLivery.Tab" Command.Click="ExecuteSupport">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="FleetLivery.ButtonText" Brush.FontSize="15" Text="Support" />
+              </Children>
+            </ButtonWidget>
 
           </Children>
         </Widget>
